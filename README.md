@@ -39,6 +39,12 @@ Ohne Mount erscheint die Dateiauswahl für die eigene `lemmings.zip`. Das Archiv
 
 Der [GitHub-Workflow](.github/workflows/docker.yml) prüft Pull Requests und manuelle Starts und veröffentlicht Pushes auf `main` oder `v*`-Tags nach GHCR. Der [Kubernetes-Entwurf](k8s/deployment.yaml) setzt `ghcr.io/eumelnet/lemmings:latest`, den Namespace `spiele`, `local-path`, Nginx, OAuth und den ClusterIssuer `letsencrypt` voraus. Nach Veröffentlichung und Prüfung des Image-Namens mit `kubectl apply -f k8s/deployment.yaml` installieren. Für automatisches Laden `lemmings.zip` im Stammverzeichnis des PVC `lemmings-data` bereitstellen. Der Ingress schützt `lemmings.b.eumel.de` einschließlich `/data/`.
 
+### Aktueller Cluster ohne privaten GHCR-Zugriff
+
+[Lemmings spielen](https://lemmings.b.eumel.de/) · Für diesen Cluster `kubectl apply -k k8s` verwenden. Der Kustomize-Overlay nutzt Nginx mit einem schreibgeschützten Unterordner auf `lemmings-data`. Darin liegen der Inhalt von `dist/` aus Commit `ca2ad2c` und unter `data/lemmings.zip` ein Hardlink zum Spielarchiv im Stammverzeichnis des PVC. Ein neuer Image-Build allein aktualisiert diesen Stand nicht.
+
+Bei einer Aktualisierung zuerst `npm ci && npm run build` ausführen, die Dateien über einen temporären Schreib-Pod in einen neuen Unterordner des PVC kopieren, das Spielarchiv dort wieder einbinden und die Prüfsummen vergleichen. Danach `subPath` in `k8s/kustomization.yaml` anpassen und den Overlay anwenden. Sobald der Cluster das private GHCR-Image herunterladen kann, lässt sich alternativ das Basemanifest mit `kubectl apply -f k8s/deployment.yaml` verwenden.
+
 ## Quellen
 
 [js-dos/emulators 8.5.3, Quellstand und Buildanleitung](https://github.com/caiiiycuk/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5) · GPL-2.0, Lizenz unter `/LICENSE`. Die Spielprogramme und Daten sind separat erforderlich und vom Git- und Docker-Kontext ausgeschlossen.
