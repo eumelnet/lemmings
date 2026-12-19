@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>All New World of Lemmings · DOS 1994</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1721;color:#eff9ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(96vw,108vh,1080px);padding:12px 0}header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:10px}h1{font-size:clamp(18px,3vw,26px);margin:0;letter-spacing:-.04em}b{color:#b1ea67}small,output,p{color:#b6cada;font-size:14px}section{display:grid;place-items:center;position:relative;aspect-ratio:4/3;background:#000;outline:1px solid #395064}section:fullscreen{width:100%;height:100%}canvas{width:100%;height:100%;outline:none;image-rendering:pixelated;touch-action:none;cursor:none;position:absolute}section:fullscreen canvas{width:min(100vw,133.333vh);height:min(100vh,75vw)}form{position:absolute;display:grid;gap:14px;width:min(90%,380px);padding:22px;background:#162939;border:1px solid #456279;border-radius:12px}button{border-radius:6px;color:inherit;background:#203748;border:1px solid #496477;padding:7px 12px;font:inherit;cursor:pointer}form button{background:#aee968;color:#14230c;font-weight:700}button:hover{border-color:white}button:disabled{opacity:.6}input{max-width:100%}output{display:block;margin-top:8px}p{margin:4px 0}[hidden]{display:none}
+</style>
+<main>
+<header><h1>All New World of <b>Lemmings</b></h1><nav hidden><button id="pause">Pause</button><button id="sound">Ton aus</button><button id="save">Sichern</button><button id="full">Vollbild</button></nav></header>
+<section>
+<canvas width="320" height="200" tabindex="0" aria-label="Lemmings 3"></canvas>
+<form><small>LEMMINGS 3 · DOS · 1994</small><strong>3 Stämme · 90 Level</strong>
+<label hidden id="file">Lokale lemmings.zip auswählen<input type="file" accept=".zip"></label>
+<label hidden id="resume"><input type="checkbox" checked> Gesicherten DOS-Spielordner laden</label>
+<label>Schwierigkeit <select id="mode"><option value="1">Adults</option><option value="0">Kids</option></select></label>
+<button disabled>Spiel starten</button></form>
+</section>
+<output role="status">Suche Spieldaten …</output>
+<p>Esc: Intro überspringen · Im Luftschiff auf „Map Room“ klicken, dann eine Insel wählen. Erst im Spiel speichern, danach „Sichern“ anklicken.</p>
+</main>
+<script src="emulators.js"></script>
+<script type="module" src="game.js"></script>
+</html>
