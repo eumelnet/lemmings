@@ -37,13 +37,20 @@ docker run --rm -p 127.0.0.1:8085:8080 \
 
 Ohne Mount erscheint die Dateiauswahl für die eigene `lemmings.zip`. Das Archiv bleibt bei dieser Auswahl im Browser. Python-Server und Docker dürfen nicht gleichzeitig denselben Port belegen.
 
-Der [GitHub-Workflow](.github/workflows/docker.yml) prüft Pull Requests und manuelle Starts und veröffentlicht Pushes auf `main` oder `v*`-Tags nach GHCR. Der [Kubernetes-Entwurf](k8s/deployment.yaml) setzt `ghcr.io/eumelnet/lemmings:latest`, den Namespace `spiele`, `local-path`, Nginx, OAuth und den ClusterIssuer `letsencrypt` voraus. Nach Veröffentlichung und Prüfung des Image-Namens mit `kubectl apply -f k8s/deployment.yaml` installieren. Für automatisches Laden `lemmings.zip` im Stammverzeichnis des PVC `lemmings-data` bereitstellen. Der Ingress schützt `lemmings.b.eumel.de` einschließlich `/data/`.
+Der [GitHub-Workflow](.github/workflows/docker.yml) prüft Pull Requests und manuelle Starts und veröffentlicht Pushes auf `main` oder `v*`-Tags nach GHCR.
 
-### Aktueller Cluster ohne privaten GHCR-Zugriff
+## Kubernetes mit Helm
 
-[Lemmings spielen](https://lemmings.b.eumel.de/) · Für diesen Cluster `kubectl apply -k k8s` verwenden. Der Kustomize-Overlay nutzt Nginx mit einem schreibgeschützten Unterordner auf `lemmings-data`. Darin liegen der Inhalt von `dist/` aus Commit `ca2ad2c` und unter `data/lemmings.zip` ein Hardlink zum Spielarchiv im Stammverzeichnis des PVC. Ein neuer Image-Build allein aktualisiert diesen Stand nicht.
+**Zusätzlich zum Image erforderlich:** `lemmings.zip`. Für den automatischen Start auf `https://lemmings.b.eumel.de` liest ein Init-Container die Originaldaten aus dem privaten Repository [spiele-data](https://github.com/eumelnet/spiele-data). Er prüft SHA-256, ergänzt fehlende Dateien im PVC `lemmings-data` und bricht bei abweichenden Dateien ab. Der Webserver hat nur Lesezugriff auf die Daten.
 
-Bei einer Aktualisierung zuerst `npm ci && npm run build` ausführen, die Dateien über einen temporären Schreib-Pod in einen neuen Unterordner des PVC kopieren, das Spielarchiv dort wieder einbinden und die Prüfsummen vergleichen. Danach `subPath` in `k8s/kustomization.yaml` anpassen und den Overlay anwenden. Sobald der Cluster das private GHCR-Image herunterladen kann, lässt sich alternativ das Basemanifest mit `kubectl apply -f k8s/deployment.yaml` verwenden.
+Im Checkout von `spiele-data` einmal pro Cluster [Namespace und Secret einrichten](https://github.com/eumelnet/spiele-data#neuer-cluster). Dann im selben Checkout:
+
+```sh
+sh deploy.sh lemmings
+kubectl -n spiele rollout status deployment/lemmings-web
+```
+
+Das Skript verwendet `webapp` 0.2.0 mit `common.yaml` und `helm/lemmings.yaml`. Es setzt `local-path`, nginx-Ingress, OAuth und den ClusterIssuer `letsencrypt` voraus. Das [bisherige Manifest](k8s/deployment.yaml) bleibt als Alternative für manuell befüllte PVCs. Nicht parallel zum Helm-Release anwenden.
 
 ## Quellen
 
